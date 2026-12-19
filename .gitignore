@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Notebooks & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Model weights, datasets & large artifacts (hosted on Hugging Face)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.tar
+*.tar.gz
+*.zip
+data/
+datasets/
+checkpoints/
+weights/
+outputs/
+logs/
+wandb/
+
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
