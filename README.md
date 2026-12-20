@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="MedWonder Logo" width="220" />
+<img src="assets/logo.png" alt="MedWonder Logo" width="200" />
 
 <h1>MedWonder: Clinical World Modeling Via Medical Image Editing</h1>
 
@@ -9,64 +9,119 @@
 </p>
 
 <p>
+  <img src="https://img.shields.io/badge/Status-Early_Preview-B8533E?style=flat-square" alt="Early Preview" />
   <a href="#citation"><img src="https://img.shields.io/badge/Paper-Preprint_Forthcoming-B31B1B?style=flat-square&logo=arxiv&logoColor=white" alt="Paper Preprint" /></a>
-  <a href="https://huggingface.co/YihDu/MedWonder"><img src="https://img.shields.io/badge/HuggingFace-Model-173D70?style=flat-square&logo=huggingface&logoColor=FFD21E" alt="HF Model" /></a>
-  <a href="https://huggingface.co/YihDu/MedWonder-Verifier"><img src="https://img.shields.io/badge/HuggingFace-Verifier-5B65B8?style=flat-square&logo=huggingface&logoColor=FFD21E" alt="HF Verifier" /></a>
-  <a href="https://huggingface.co/datasets/YihDu/MedWonder-220K"><img src="https://img.shields.io/badge/HuggingFace-MedWonder--220K-7763A8?style=flat-square&logo=huggingface&logoColor=FFD21E" alt="HF Corpus" /></a>
-  <a href="https://huggingface.co/datasets/YihDu/MedWonder-Bench"><img src="https://img.shields.io/badge/HuggingFace-MedWonder--Bench-D9777F?style=flat-square&logo=huggingface&logoColor=FFD21E" alt="HF Benchmark" /></a>
+  <a href="#release-todo"><img src="https://img.shields.io/badge/Code_%26_Weights-Coming_Soon-173D70?style=flat-square" alt="Code and Weights Coming Soon" /></a>
+  <a href="#release-todo"><img src="https://img.shields.io/badge/Corpus_%26_Bench-Coming_Soon-7763A8?style=flat-square" alt="Corpus and Benchmark Coming Soon" /></a>
+  <a href="RESEARCH_USAGE_NOTICE.md"><img src="https://img.shields.io/badge/License-Research_Only-3F3F46?style=flat-square" alt="Research Only License" /></a>
 </p>
 
 <p>
   <a href="#overview">Overview</a> &nbsp;·&nbsp;
-  <a href="#release-hub">Release Hub</a> &nbsp;·&nbsp;
-  <a href="#method">Method</a> &nbsp;·&nbsp;
-  <a href="#results">Results</a> &nbsp;·&nbsp;
-  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#framework">Framework</a> &nbsp;·&nbsp;
+  <a href="#medwonder-ecosystem">Ecosystem</a> &nbsp;·&nbsp;
+  <a href="#release-todo">Release Todo</a> &nbsp;·&nbsp;
   <a href="#ethical-use">Ethical Use</a> &nbsp;·&nbsp;
   <a href="#citation">Citation</a>
 </p>
 
 <br />
 
-<img src="assets/banner.png" alt="MedWonder Visual Banner" width="100%" />
+<img src="assets/fig1_overview.png" alt="MedWonder Overview: Problem Formulation, Edit Capacity, and Dataset Composition" width="100%" />
+<p>
+  <sub>
+    <strong>MedWonder Overview.</strong> Bridging spatially grounded <em>explicit edits</em> and context-driven <em>clinical world editing</em> across restoration, localized modification, and real-world longitudinal follow-up transitions.
+  </sub>
+</p>
 
 </div>
+
+> [!NOTE]
+> **Early Project Preview:** This repository serves as the official public home for **MedWonder**. The paper preprint, evaluation suite, inference/training codebase, model checkpoints, and license-tiered data manifests will be released here in stages as tracked in the [Release Todo](#release-todo) below.
 
 ---
 
 ## Overview
 
-**MedWonder** formulates medical image editing as **visual clinical world modeling**: given a baseline medical scan and documented clinical context, generating clinically compatible follow-up state transitions while preserving unaffected anatomy.
+Existing medical image editors execute prescribed visual edits, but struggle to infer plausible follow-up state transitions from clinical context alone—and standard single-target fine-tuning often couples target pathology with acquisition shifts or collapses into copy-through shortcuts.
+
+**MedWonder** formulates medical image editing as **visual clinical world modeling**: given a baseline medical scan and documented clinical context, generating clinically compatible follow-up states while preserving unaffected anatomy.
+
+<table>
+  <tr>
+    <td width="33.3%" valign="top">
+      <h4>🩺 Clinical World Modeling</h4>
+      Unifies <em>explicit editing</em> (prescribed visual changes) and <em>implicit clinical transitions</em> (context-only follow-up prediction) within one conditional flow-matching editor.
+    </td>
+    <td width="33.3%" valign="top">
+      <h4>🛡️ Anti-Shortcut RL Alignment</h4>
+      Pairs smooth progressive SFT with an anti-shortcut dual-channel clinical reward model and noise-aware decoupled policy optimization, separating macroscopic clinical change from fine anatomical preservation.
+    </td>
+    <td width="33.3%" valign="top">
+      <h4>🧭 Verified &amp; Compliant Ecosystem</h4>
+      Backed by <strong>MedWonder-220K</strong> and the item-verified, zero-leakage 4-track <strong>MedWonder-Bench</strong>, distributed under strict license tiering (open direct shards vs. DUA-compliant manifests).
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Release Hub
+## Framework
 
-| Artifact | Repository | Description |
+### 1. Two-Track Data Construction &amp; Quality Control (`MedWonder-220K`)
+
+<div align="center">
+  <img src="assets/fig2_pipeline.png" alt="MedWonder Two-Track Corpus Construction and Quality Control Pipeline" width="100%" />
+  <p>
+    <sub>
+      <strong>Corpus Construction Pipeline.</strong> Part I builds standardized controlled primitives (enhancement, mask-guided semantic editing, and cross-modal translation) from public datasets; Part II mines and verifies real-world clinical follow-up pairs from biomedical literature with matched explicit and implicit instructions under shared quality control and zero-leakage splitting.
+    </sub>
+  </p>
+</div>
+
+### 2. Progressive Learning &amp; Noise-Aware Decoupled Alignment
+
+<table>
+  <tr>
+    <td width="33.3%" valign="top">
+      <h4>1 · Smooth Progressive SFT</h4>
+      Ramps smoothly across controlled primitives, explicit clinical edits, and implicit clinical transitions with balanced replay so spatial precision and outside-target preservation carry into real follow-up pairs.
+    </td>
+    <td width="33.3%" valign="top">
+      <h4>2 · Dual-Channel Clinical Verifier</h4>
+      Scores state transition and anatomical fidelity separately with no-op gating, hinge capping, and programmatic counterfactual negatives to block label, border, and copy-through shortcuts.
+    </td>
+    <td width="33.3%" valign="top">
+      <h4>3 · Noise-Aware Decoupled RL</h4>
+      Shifts credit from clinical state transition at high noise to fine anatomical preservation at low noise, enabling stable reference-free alignment on real longitudinal pairs.
+    </td>
+  </tr>
+</table>
+
+---
+
+## MedWonder Ecosystem
+
+All release artifacts will be published progressively with full documentation and license compliance:
+
+| Component | Role | Release Status |
 | :--- | :--- | :--- |
-| **Model** | [`YihDu/MedWonder`](https://huggingface.co/YihDu/MedWonder) | MedWonder medical image editing & clinical world model checkpoints |
-| **Verifier** | [`YihDu/MedWonder-Verifier`](https://huggingface.co/YihDu/MedWonder-Verifier) | MedWonder clinical reward model / verifier |
-| **Corpus** | [`YihDu/MedWonder-220K`](https://huggingface.co/datasets/YihDu/MedWonder-220K) | MedWonder-220K training corpus & license-tiered manifests |
-| **Benchmark** | [`YihDu/MedWonder-Bench`](https://huggingface.co/datasets/YihDu/MedWonder-Bench) | MedWonder-Bench evaluation suite & exposure ledger |
-| **Code** | [`YihDu/MedWonder`](https://github.com/YihDu/MedWonder) | Inference, training, and evaluation codebase |
+| **MedWonder** | Medical image editing &amp; clinical world model checkpoints (SFT + RL) | `Coming Soon` |
+| **MedWonder-Verifier** | Anti-shortcut dual-channel clinical reward model / verifier | `Coming Soon` |
+| **MedWonder-220K** | Two-track training corpus &amp; license-tiered manifests | `Coming Soon` |
+| **MedWonder-Bench** | 4-track item-verified, zero-leakage benchmark &amp; exposure ledger | `Coming Soon` |
+| **Codebase** | Inference, progressive SFT, decoupled RL, and benchmark evaluation | `Coming Soon` |
 
 ---
 
-## Method
+## Release Todo
 
-*Method overview, architectural diagrams, and training details will be released alongside the paper.*
-
----
-
-## Results
-
-*Benchmark protocols, quantitative tables, and qualitative comparisons will be updated upon public release.*
-
----
-
-## Quick Start
-
-*Environment setup, inference scripts, and evaluation commands will be provided with the code release.*
+- [x] **Early Project Preview** — Project overview, framework figures, and research usage notice
+- [ ] **Paper Preprint &amp; Project Page** — Full paper, visual galleries, and quantitative tables
+- [ ] **MedWonder-Bench** — 4-track evaluation suite (controlled primitives, multi-source clinical transitions, counterfactual what-if/restraint, longitudinal rollouts) and exposure ledger
+- [ ] **Inference Code &amp; Pretrained Checkpoints** — Release weights and inference scripts for **MedWonder** and **MedWonder-Verifier**
+- [ ] **Training &amp; RL Codebase** — Smooth progressive SFT, dual-channel reward modeling, and noise-aware decoupled RL
+- [ ] **MedWonder-220K Corpus** — License-tiered release (Tier A open Parquet shards + Tier B DUA-compliant manifest builders)
 
 ---
 
